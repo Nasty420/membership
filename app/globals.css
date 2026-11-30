@@ -1,0 +1,100 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply min-w-0 bg-[#f7f9fc] font-sans antialiased; }
+  ::selection { @apply bg-sky-200 text-slate-950; }
+  .site-language-selector { display: none; }
+  /* Google Translate injects a fixed banner above the page after translating.
+     Keep the translated content, but prevent that banner from covering the UI. */
+  iframe.goog-te-banner-frame,
+  .goog-te-banner-frame.skiptranslate,
+  body > .skiptranslate { display: none !important; }
+  html, body { top: 0 !important; margin-top: 0 !important; }
+  #goog-gt-tt, .goog-te-balloon-frame { display: none !important; }
+}
+
+/* iOS Safari zooms the whole page when a text control below 16px receives
+   focus. Keeping mobile form controls at 16px prevents that persistent,
+   accidental dashboard/page zoom while preserving manual pinch zoom. */
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px !important; }
+}
+
+@layer components {
+  .grand-masters-viewport { overflow: hidden; padding: 1.5rem max(1.25rem, calc((100vw - 80rem) / 2 + 2rem)); touch-action: pan-y; user-select: none; }
+  .grand-masters-track { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; gap: clamp(.5rem, 1.5vw, 1.25rem); margin: 0 auto; max-width: 80rem; }
+  .grand-master-card { position: relative; height: clamp(15rem, 25vw, 21rem); overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 1.5rem; background: #0f172a; box-shadow: 0 14px 30px rgba(0,0,0,.35); transform: scale(.82); opacity: .56; transition: transform 150ms ease-out, opacity 150ms ease-out; }
+  .grand-master-card-featured { z-index: 1; transform: scale(1.12); opacity: 1; box-shadow: 0 22px 42px rgba(0,0,0,.52); }
+  .grand-masters-nav { display: grid; height: 2.5rem; width: 2.5rem; place-items: center; border: 1px solid rgba(255,255,255,.25); border-radius: 9999px; color: white; font-size: 1.25rem; line-height: 1; transition: background-color 120ms ease-out; }
+  .grand-masters-nav:hover { background: rgba(255,255,255,.14); }
+  @media (max-width: 639px) { .grand-masters-viewport { padding-inline: 1rem; } .grand-masters-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; } .grand-master-card-mobile-hidden { display: none; } .grand-master-card { height: 17rem; border-radius: 1rem; transform: scale(.84); } .grand-master-card-featured { transform: scale(1.08); } .grand-master-card .line-clamp-2 { display: none; } }
+}
+
+/* Administrator workspace: a separate, operational visual system from the member portal. */
+@layer components {
+  .admin-shell { background: radial-gradient(circle at 100% 0%, rgba(14, 165, 233, .10), transparent 30rem), #f8fafc; }
+  .admin-shell main { color: #0f172a; }
+  .admin-shell main.mx-auto { width: 100%; max-width: none; }
+  .admin-shell input:not([type="checkbox"]):not([type="radio"]),
+  .admin-shell select,
+  .admin-shell textarea { border-color: #cbd5e1; border-radius: .75rem; background-color: #fff; box-shadow: 0 1px 1px rgba(15, 23, 42, .02); transition: border-color 150ms ease, box-shadow 150ms ease; }
+  .admin-shell input:not([type="checkbox"]):not([type="radio"]):focus,
+  .admin-shell select:focus,
+  .admin-shell textarea:focus { border-color: #0891b2; box-shadow: 0 0 0 3px rgba(6, 182, 212, .12); outline: none; }
+  .admin-shell main > .rounded-xl.border,
+  .admin-shell main .rounded-xl.border.bg-white,
+  .admin-shell main .rounded-xl.border-slate-200.bg-white { border-color: rgba(203, 213, 225, .9); border-radius: 1rem; box-shadow: 0 8px 24px rgba(15, 23, 42, .045); }
+  .admin-shell main button { transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease; }
+  .admin-shell main button:not(:disabled):active { transform: translateY(1px); }
+  .admin-shell main ::-webkit-scrollbar { width: .55rem; height: .55rem; }
+  .admin-shell main ::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 9999px; background: #cbd5e1; background-clip: padding-box; }
+}
+
+/* Keep every administrator route fluid. This intentionally sits outside a
+   Tailwind layer so it overrides page-level max-width utility classes. */
+.admin-shell main {
+  width: 100%;
+  max-width: none !important;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+@supports (padding: max(0px)) {
+  .member-portal { padding-bottom: env(safe-area-inset-bottom); }
+  .member-portal header { padding-left: max(.75rem, env(safe-area-inset-left)); padding-right: max(.75rem, env(safe-area-inset-right)); }
+}
+@layer components {
+  .admin-chat { background: radial-gradient(circle at top right, rgba(14, 165, 233, .14), transparent 28rem), #020617; }
+  .admin-chat > div { border-color: #1e293b; }
+  .admin-chat aside { border-color: #1e293b; background: #0f172a; }
+  .admin-chat aside > div:first-child { border-color: #1e293b; }
+  .admin-chat aside h1 { color: #f8fafc; }
+  .admin-chat aside p, .admin-chat aside a { color: #94a3b8; }
+  .admin-chat aside button:not(.bg-slate-900) { color: #cbd5e1; }
+  .admin-chat aside button:hover { background: rgba(255,255,255,.08); }
+  .admin-chat section > header { border-color: #e2e8f0; background: rgba(255,255,255,.96); }
+  .admin-chat section > header h2 { font-weight: 700; }
+  .admin-chat section > div.flex-1 { background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%); }
+  .admin-chat form { border-color: #e2e8f0; box-shadow: 0 -8px 24px rgba(15, 23, 42, .04); }
+  .admin-chat article > div:last-child > div > div:first-child { border-color: #dbeafe; box-shadow: 0 8px 20px rgba(15, 23, 42, .06); }
+}
+/* Member portal: a compact, high-confidence interface for account tasks. */
+@layer components {
+  .member-portal { background: radial-gradient(circle at 100% -8rem, rgba(14, 165, 233, .12), transparent 34rem), linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%); }
+  .member-portal > header { box-shadow: 0 1px 0 rgba(15, 23, 42, .04), 0 8px 26px rgba(15, 23, 42, .03); }
+  .member-portal input:not([type="checkbox"]):not([type="radio"]),
+  .member-portal select,
+  .member-portal textarea { border-color: #cbd5e1; border-radius: .75rem; background: #fff; transition: border-color 150ms ease, box-shadow 150ms ease; }
+  .member-portal input:not([type="checkbox"]):not([type="radio"]):focus,
+  .member-portal select:focus,
+  .member-portal textarea:focus { border-color: #0f766e; box-shadow: 0 0 0 3px rgba(13, 148, 136, .12); outline: none; }
+  .member-portal .portal-section-intro { background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(240,249,255,.9)); }
+  .member-portal .portal-section-intro + .rounded-2xl { box-shadow: 0 10px 28px rgba(15, 23, 42, .045); }
+  .member-portal nav button { letter-spacing: -.01em; }
+  .member-portal button { transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease; }
+  .member-portal button:not(:disabled):active { transform: translateY(1px); }
+  @media (max-width: 639px) { .member-portal .portal-section-intro { padding: 1rem; } }
+}

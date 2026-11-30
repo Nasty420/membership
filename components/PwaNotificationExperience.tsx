@@ -1,0 +1,26 @@
+"use client";
+import { useEffect, useState } from "react";
+const cooldown = 1000 * 60 * 60 * 24 * 14;
+const key = (name: string) => `membership-${name}`;
+const outdated = (name: string) => Number(localStorage.getItem(key(name)) || 0) + cooldown < Date.now();
+const urlBase64ToUint8Array = (value: string) => { const padding = "=".repeat((4 - value.length % 4) % 4); const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/"); const raw = atob(base64); return Uint8Array.from(raw, (char) => char.charCodeAt(0)); };
+
+export function PwaNotificationExperience() {
+  const [installEvent, setInstallEvent] = useState<any>(null); const [showInstall, setShowInstall] = useState(false); const [showNotifications, setShowNotifications] = useState(false); const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    const isInstalled = () => window.matchMedia("(display-mode: standalone)").matches || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => null);
+    if (!isInstalled() && outdated("install-dismissed")) setShowInstall(true);
+    const install = (event: Event) => { event.preventDefault(); setInstallEvent(event); if (!isInstalled() && outdated("install-dismissed")) setShowInstall(true); };
+    const installed = () => { localStorage.setItem(key("install-dismissed"), String(Date.now())); setShowInstall(false); setInstallEvent(null); };
+    window.addEventListener("beforeinstallprompt", install); window.addEventListener("appinstalled", installed);
+    fetch("/api/dashboard/notifications").then(async (response) => response.ok ? response.json() : null).then((data) => { if (data && Notification.permission === "default" && outdated("notifications-dismissed")) setShowNotifications(true); }).catch(() => null);
+    return () => { window.removeEventListener("beforeinstallprompt", install); window.removeEventListener("appinstalled", installed); };
+  }, []);
+  async function install() { if (!installEvent) return setNotice("On iPhone or iPad, tap Share, then Add to Home Screen. On other browsers, use the browser menu to install this portal."); await installEvent.prompt(); const choice = await installEvent.userChoice; if (choice?.outcome === "accepted") localStorage.setItem(key("install-dismissed"), String(Date.now())); setShowInstall(false); }
+  async function enableNotifications() { if (!("Notification" in window) || !("PushManager" in window)) return setNotice("This browser does not support web push notifications."); const permission = await Notification.requestPermission(); if (permission !== "granted") { localStorage.setItem(key("notifications-dismissed"), String(Date.now())); setShowNotifications(false); return setNotice(permission === "denied" ? "Notifications are blocked. Enable them later in your browser or device settings." : "Notifications were not enabled."); }
+    const settings = await fetch("/api/dashboard/notifications").then((r) => r.json()); if (!settings.vapidPublicKey) return setNotice("Notifications are not configured by the organization yet."); const registration = await navigator.serviceWorker.ready; const subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(settings.vapidPublicKey) }); const response = await fetch("/api/dashboard/notifications", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ subscription: subscription.toJSON(), userAgent: navigator.userAgent, deviceLabel: navigator.platform || "This device" }) }); if (!response.ok) return setNotice("Notification permission was granted, but this device could not be saved. Please try again."); setShowNotifications(false); setNotice("Notifications are enabled for this device."); }
+  function dismiss(type: "install" | "notifications") { localStorage.setItem(key(`${type}-dismissed`), String(Date.now())); type === "install" ? setShowInstall(false) : setShowNotifications(false); }
+  if (!showInstall && !showNotifications && !notice) return null;
+  return <div role="dialog" aria-live="polite" className="fixed inset-x-3 bottom-[max(.75rem,env(safe-area-inset-bottom))] z-50 mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"><p className="font-semibold text-slate-950">{showInstall ? "Get the full membership experience" : showNotifications ? "Stay updated" : "Membership Portal"}</p><p className="mt-1 text-sm leading-6 text-slate-600">{showInstall ? "Install Membership Portal for faster access and a fuller mobile experience." : showNotifications ? "Allow notifications for community messages, replies, and important membership updates, even when the website is closed." : notice}</p>{(showInstall || showNotifications) && <div className="mt-4 flex flex-wrap gap-3"><button onClick={showInstall ? install : enableNotifications} className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white">{showInstall ? "Install portal" : "Allow Notifications"}</button><button onClick={() => dismiss(showInstall ? "install" : "notifications")} className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600">Not now</button></div>}</div>;
+}
