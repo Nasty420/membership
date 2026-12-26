@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare account.
+  "name": "membership",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Used by OpenNext for cache revalidation. Target must be this Worker.
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "membership"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

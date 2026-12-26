@@ -1,9 +1,12 @@
 node_modules/
 .next/
+.open-next/
+.wrangler/
 out/
 .env
 .env.local
 .env*.local
+.dev.vars
 *.tsbuildinfo
 .vercel
 .DS_Store
